@@ -12,12 +12,22 @@ The main challenge was preventing duplicated sales when orders have multiple ite
 
 ## Project workflow
 
-1. Define the business question and select source fields.
-2. Check input quality, keys, dates, and missing values.
-3. Prepare features or aggregate data at the required level.
-4. Apply the method and compare against a reference.
-5. Evaluate results and document limitations.
-6. Export reproducible outputs.
+1. Prepare the Olist source tables and preserve their keys across the sample ZIP.
+2. Load orders, customers, items, payments and reviews into an in-memory SQLite database.
+3. In `sql/analysis.sql`, aggregate items and payments separately before joining to one order row.
+4. Keep orders without reviews through LEFT JOIN and choose a single review when duplicates exist.
+5. Check that source order counts, merchandise totals and payment totals match the reporting tables.
+6. Export priority and reconciliation CSVs, then embed monthly results in an offline HTML dashboard.
+
+## Key code decisions
+
+- `TABLES = [`: Only the five tables needed for this delivery, payment and rating analysis are loaded.
+- `db.executemany(`: Inserts CSV rows using placeholders rather than concatenating data values into SQL.
+- `db.executescript(sql)`: Runs the SQL transformations after source tables have been loaded.
+- `source_goods_cents`: Checks that merchandise amounts are unchanged after the order-level join.
+- `source_paid_cents`: Checks that joining multiple items and payments did not multiply paid amounts.
+- `raise ValueError(f"Check failed`: Stops the reporting process if the original and joined totals disagree.
+- `template.replace("__ROWS__"`: Embeds exported monthly data in HTML so the dashboard can open without a server.
 
 ## Main source file: `run.py`
 
@@ -37,7 +47,7 @@ The table follows the actual file **line by line**, including imports, comments 
 | 10 | ` ` | Blank line separating logical steps for readability. |
 | 11 | `ROOT = Path(__file__).resolve().parent` | Assigns the expression Path(__file__).resolve().parent to ROOT; this prepares a value used by the next analysis step. |
 | 12 | `OUTPUT = ROOT / "output"` | Assigns the expression ROOT / "output" to OUTPUT; this prepares a value used by the next analysis step. |
-| 13 | `TABLES = ["orders", "customers", "order_items", "order_payments", "order_reviews"]` | Assigns the expression ["orders", "customers", "order_items", "order_payments", "order_reviews"] to TABLES; this prepares a value used by the next analysis step. |
+| 13 | `TABLES = ["orders", "customers", "order_items", "order_payments", "order_reviews"]` | Only the five tables needed for this delivery, payment and rating analysis are loaded. |
 | 14 | ` ` | Blank line separating logical steps for readability. |
 | 15 | ` ` | Blank line separating logical steps for readability. |
 | 16 | `def load(db):` | Starts the load helper function; its following indented lines implement this step. |
@@ -57,10 +67,10 @@ The table follows the actual file **line by line**, including imports, comments 
 | 30 | `                schema = ", ".join(fields)` | Assigns the expression ", ".join(fields) to schema; this prepares a value used by the next analysis step. |
 | 31 | `                db.execute(f"CREATE TABLE {table} ({schema})")` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 32 | `                slots = ", ".join(["?"] * len(columns))` | Assigns the expression ", ".join(["?"] * len(columns)) to slots; this prepares a value used by the next analysis step. |
-| 33 | `                db.executemany(f"INSERT INTO {table} VALUES ({slots})", rows)` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
+| 33 | `                db.executemany(f"INSERT INTO {table} VALUES ({slots})", rows)` | Inserts CSV rows using placeholders rather than concatenating data values into SQL. |
 | 34 | ` ` | Blank line separating logical steps for readability. |
 | 35 | `    sql = (ROOT / "sql/analysis.sql").read_text(encoding="utf-8")` | Assigns the expression (ROOT / "sql/analysis.sql").read_text(encoding="utf-8") to sql; this prepares a value used by the next analysis step. |
-| 36 | `    db.executescript(sql)` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
+| 36 | `    db.executescript(sql)` | Runs the SQL transformations after source tables have been loaded. |
 | 37 | ` ` | Blank line separating logical steps for readability. |
 | 38 | ` ` | Blank line separating logical steps for readability. |
 | 39 | `def audit(db):` | Starts the audit helper function; its following indented lines implement this step. |
@@ -72,9 +82,9 @@ The table follows the actual file **line by line**, including imports, comments 
 | 45 | `        "orders": value("SELECT COUNT(*) FROM orders"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 46 | `        "unique_orders": value("SELECT COUNT(DISTINCT order_id) FROM orders"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 47 | `        "joined_orders": value("SELECT COUNT(*) FROM fact"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 48 | `        "source_goods_cents": value("SELECT SUM(price) FROM order_items"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
+| 48 | `        "source_goods_cents": value("SELECT SUM(price) FROM order_items"),` | Checks that merchandise amounts are unchanged after the order-level join. |
 | 49 | `        "joined_goods_cents": value("SELECT SUM(goods) FROM fact"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 50 | `        "source_paid_cents": value("SELECT SUM(payment_value) FROM order_payments"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
+| 50 | `        "source_paid_cents": value("SELECT SUM(payment_value) FROM order_payments"),` | Checks that joining multiple items and payments did not multiply paid amounts. |
 | 51 | `        "joined_paid_cents": value("SELECT SUM(paid) FROM fact"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 52 | `        "eligible": value("SELECT COUNT(*) FROM eligible"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 53 | `        "exported_orders": value("SELECT SUM(orders) FROM monthly"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
@@ -94,13 +104,13 @@ The table follows the actual file **line by line**, including imports, comments 
 | 67 | `    pairs = [` | Assigns the expression [ to pairs; this prepares a value used by the next analysis step. |
 | 68 | `        ("orders", "unique_orders"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 69 | `        ("orders", "joined_orders"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 70 | `        ("source_goods_cents", "joined_goods_cents"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 71 | `        ("source_paid_cents", "joined_paid_cents"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
+| 70 | `        ("source_goods_cents", "joined_goods_cents"),` | Checks that merchandise amounts are unchanged after the order-level join. |
+| 71 | `        ("source_paid_cents", "joined_paid_cents"),` | Checks that joining multiple items and payments did not multiply paid amounts. |
 | 72 | `        ("eligible", "exported_orders"),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 73 | `    ]` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 74 | `    for before, after in pairs:` | Loops over pairs, assigning each item to before, after so the same operation runs for every item. |
 | 75 | `        if checks[before] != checks[after]:` | Checks checks[before] != checks[after]; the following indented lines run only when the condition is true. |
-| 76 | `            raise ValueError(f"Check failed: {before} and {after} differ")` | Stops the analysis with ValueError(f"Check failed: {before} and {after} differ") rather than continuing with invalid input. |
+| 76 | `            raise ValueError(f"Check failed: {before} and {after} differ")` | Stops the reporting process if the original and joined totals disagree. |
 | 77 | `    if checks["invalid_groups"]:` | Checks checks["invalid_groups"]; the following indented lines run only when the condition is true. |
 | 78 | `        raise ValueError("Review counts exceed order counts")` | Stops the analysis with ValueError("Review counts exceed order counts") rather than continuing with invalid input. |
 | 79 | `    return checks` | Returns checks to the caller as the result of this helper. |
@@ -137,7 +147,7 @@ The table follows the actual file **line by line**, including imports, comments 
 | 110 | `        # Embed monthly totals so the dashboard works offline.` | Documents the reason for the next operation:  |
 | 111 | `        template = (ROOT / "dashboard.html").read_text(encoding="utf-8")` | Assigns the expression (ROOT / "dashboard.html").read_text(encoding="utf-8") to template; this prepares a value used by the next analysis step. |
 | 112 | `        data = json.dumps(monthly, separators=(",", ":"))` | Assigns the expression json.dumps(monthly, separators=(",", ":")) to data; this prepares a value used by the next analysis step. |
-| 113 | `        html = template.replace("__ROWS__", data)` | Assigns the expression template.replace("__ROWS__", data) to html; this prepares a value used by the next analysis step. |
+| 113 | `        html = template.replace("__ROWS__", data)` | Embeds exported monthly data in HTML so the dashboard can open without a server. |
 | 114 | `        (OUTPUT / "Olist_Dashboard.html").write_text(html, encoding="utf-8")` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 115 | ` ` | Blank line separating logical steps for readability. |
 | 116 | `        if os.getenv("SAVE_DB"):` | Checks os.getenv("SAVE_DB"); the following indented lines run only when the condition is true. |
