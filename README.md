@@ -57,3 +57,13 @@ The first command rebuilds the dashboard, CSV files and data checks. The second 
 ## Data source
 
 The data comes from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). I kept only the fields I needed, replaced IDs, converted amounts to cents and created summaries. The original data and this adaptation are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is a personal study using historical data. I have no affiliation with Olist.
+
+## What I would show an operations manager
+
+Late deliveries were associated with a much larger share of low ratings in this dataset: 62.4% versus 9.2% for on-time deliveries with reviews. I would investigate where delays begin before attributing ratings to shipping alone. For June through August 2018, São Paulo had about 94 more late deliveries than a comparison using the nationwide late rate would suggest. That gives the team a place to start, not proof of the cause.
+
+The payment check also flagged 294 orders with differences greater than R$0.01. I would treat these as reconciliation exceptions for investigation, not label them fraud or accounting errors without additional evidence.
+
+## How I would explain this project in an interview
+
+I started by making sure the totals were trustworthy. Orders can have multiple item and payment rows, so I aggregated those tables separately before joining them. I checked individual orders and rebuilt the totals in Python and SQL. After that, I explored delivery performance, ratings and state-level priorities in a dashboard. My main takeaway was that reliable reporting depends as much on avoiding double counting and defining metrics clearly as it does on building charts.
