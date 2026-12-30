@@ -1,6 +1,6 @@
 # E-commerce Sales & Delivery Analysis
 
-**[Step by Step](step%20by%20step.md)**
+[My interview walkthrough](step%20by%20step.md) · [Portfolio](https://github.com/pouyanrezania)
 
 **Python · SQL · Excel**  |  [How I built this project](walkthrough.md)  |  [Dashboard](output/Olist_Dashboard.html)
 
@@ -37,6 +37,8 @@ I'd look at the time between purchase and shipment next. That would help me see 
 
 ## Sales and payment checks
 
+[Would I flag a repeated amount?](payments/repeat-review/) I checked 271 orders where a payment amount appeared more than once. All 271 balanced within one cent.
+
 One order can have several items and several payments. Joining those tables directly could count the same sale twice. I added up items and payments separately in SQL before joining them. Then I checked that the totals still matched the original files.
 
 Did the payments match the order totals? After including shipping, I found 294 orders where the amounts differed by more than R$0.01. I'd need more information about those payments to explain the differences.
@@ -59,13 +61,3 @@ The first command rebuilds the dashboard, CSV files and data checks. The second 
 ## Data source
 
 The data comes from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). I kept only the fields I needed, replaced IDs, converted amounts to cents and created summaries. The original data and this adaptation are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is a personal study using historical data. I have no affiliation with Olist.
-
-## What I would show an operations manager
-
-Late deliveries were associated with a much larger share of low ratings in this dataset: 62.4% versus 9.2% for on-time deliveries with reviews. I would investigate where delays begin before attributing ratings to shipping alone. For June through August 2018, São Paulo had about 94 more late deliveries than a comparison using the nationwide late rate would suggest. That gives the team a place to start, not proof of the cause.
-
-The payment check also flagged 294 orders with differences greater than R$0.01. I would treat these as reconciliation exceptions for investigation, not label them fraud or accounting errors without additional evidence.
-
-## Project Approach
-
-I started by making sure the totals were trustworthy. Orders can have multiple item and payment rows, so I aggregated those tables separately before joining them. I checked individual orders and rebuilt the totals in Python and SQL. After that, I explored delivery performance, ratings and state-level priorities in a dashboard. My main takeaway was that reliable reporting depends as much on avoiding double counting and defining metrics clearly as it does on building charts.
