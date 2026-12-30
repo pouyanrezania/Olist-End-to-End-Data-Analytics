@@ -4,7 +4,7 @@
 
 I started with [order 482](walkthrough.md#3-i-checked-one-order-before-adding-up-all-sales). It had two items and two payments. When I joined the raw rows I got four combinations. That turned R$118 of merchandise into R$236. I fixed the query by adding up each side separately, then checked the totals across 99,441 orders.
 
-After filtering by status and date, I used 96,203 orders for the main report. I checked payments against items plus shipping, with a one-cent tolerance. That left 294 differences to look into. I repeated the comparison in PostgreSQL and tested whether a bad refresh would damage the last good report.
+After filtering by status and date, I used 96,203 orders for the main report. I checked payments against items plus shipping, with a one-cent tolerance. That left 294 differences to look into. I grouped those differences by month and checked all 20 rows against the saved report.
 
 For the operations team I compared ratings only where a review existed. One or two stars appeared on 62.4% of late orders and 9.2% of on-time orders. When I narrowed the dashboard to the final three months, São Paulo moved to the top of the list I'd investigate.
 

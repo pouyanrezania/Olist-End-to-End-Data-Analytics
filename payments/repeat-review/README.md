@@ -24,7 +24,7 @@ The last row is a direct calculation using the answer itself. I included it to s
 
 I started by checking the payment sequence within each order. The sequence numbers were unique. Then I looked for two positive entries with the same method and amount. I kept the voucher flag separate. It tells me a voucher was used somewhere on the order, even if another payment method repeated.
 
-Next I added the item prices and shipping in cents. I summed payments separately and joined the two totals to one order. Otherwise two items and two payments could turn into four rows. I checked my 294 differences against the totals from [my PostgreSQL project](../).
+Next I added the item prices and shipping in cents. I summed payments separately and joined the two totals to one order. Otherwise two items and two payments could turn into four rows. I checked my 294 differences against the totals from [my monthly payment report](../).
 
 I was curious whether a model could help earlier. I only gave it payment amounts, counts, methods and the two flags. I left out the bill and the difference. I ranked the test orders by unusualness and checked the highest scores against the bills afterwards. Ties follow sorted order IDs.
 

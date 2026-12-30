@@ -10,7 +10,7 @@ My first check was simple. Could I add up sales without counting an order twice?
 
 I started with 99,441 orders and included 96,203 delivered orders placed between January 2017 and August 2018. The items sold for R$13.18 million in total, excluding shipping.
 
-[**Related project: PostgreSQL payment reconciliation**](payments/) · I checked 294 payment differences and tested what happens when a refresh fails.
+[Payment checks by month](payments/) · Of the 294 differences, 257 were above the order total and 37 were below it.
 
 ## Late orders had more low ratings
 
