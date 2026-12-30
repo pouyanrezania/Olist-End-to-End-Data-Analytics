@@ -286,14 +286,14 @@
   </style>
   <header>
     <div>
-      <b>Olist &nbsp; / &nbsp; Operations analytics</b
+      <b>Olist &nbsp; / &nbsp; My data project</b
       ><span>Pouyan Rezania</span>
     </div>
   </header>
   <main>
-    <h1>Where should delivery improve first?</h1>
+    <h1>Where did orders arrive late?</h1>
     <p>
-      Brazil · Delivered orders by purchase month · January 2017 – August 2018
+      I compared delivery dates and customer ratings in Brazil from January 2017 to August 2018.
     </p>
     <div class="tools">
       <label
@@ -312,7 +312,7 @@
       <article>
         <h2>Sales and delivery trend</h2>
         <p>
-          Merchandise value excludes freight. Each point is a purchase month.
+          I grouped orders by purchase month and left shipping out of sales.
         </p>
         <div class="legend">
           <span>■ GMV · R$ thousands</span><span>● Late rate · right axis</span>
@@ -320,10 +320,9 @@
         <div id="chart"></div>
       </article>
       <article>
-        <h2>Where delays exceed the benchmark</h2>
+        <h2>Which states had more delays than expected?</h2>
         <p>
-          All states in this period · minimum 500 orders. Select a state to
-          explore.
+          I compared states with at least 500 orders. Click a state to see its numbers.
         </p>
         <div id="rank"></div>
         <p id="bench"></p>
@@ -335,8 +334,7 @@
         <div id="reviews"></div>
         <p id="gap"></p>
         <p>
-          Only reviewed orders count. This comparison does not establish
-          causation.
+          I only counted orders with reviews. The ratings alone can’t tell me why a customer was unhappy.
         </p>
       </article>
       <article>
@@ -352,11 +350,11 @@
           value="20"
         /><strong id="result"></strong>
         <p id="scenario"></p>
-        <p>Illustrative scenario at fixed volume, not a forecast.</p>
+        <p>I kept the order count fixed for this example.</p>
       </article>
     </div>
     <details open>
-      <summary>Payment reconciliation</summary>
+      <summary>Did the payments match?</summary>
       <p id="audit"></p>
     </details>
     <details>
@@ -364,15 +362,12 @@
       <div style="overflow: auto"><table id="table"></table></div>
     </details>
     <details>
-      <summary>Metric definitions and limits</summary>
+      <summary>How I counted orders</summary>
       <p>
-        Late means delivered after the estimated calendar date. GMV is the sum
-        of item prices on eligible delivered orders. It is neither profit nor
-        net revenue. Late GMV is not lost sales. Only the last answered review
-        per order is retained. The ranking uses positive excess late counts
-        versus the all-state rate for these months, including the selected
-        state. It is a diagnostic, not an estimate of avoidable delays.
-        Historical results do not describe current operations.
+        I counted an order as late if it arrived after the promised date. GMV is the total price of the items.
+        I used the latest review for each order. To compare states, I multiplied each state’s order count by
+        the overall late rate for the selected months and subtracted that estimate from the actual late count.
+        The bars show the largest positive differences.
       </p>
     </details>
     <footer>
@@ -469,11 +464,11 @@
             " the all-state rate."
           : "No orders in this selection."
         : rank.length
-          ? "Review " +
+          ? "I’d look at " +
             rank[0].s +
             " first. It recorded about " +
             fmt(rank[0].v) +
-            " more late orders than expected at the all-state rate. Check the busiest routes before changing delivery promises."
+            " more late deliveries than I’d expect using the overall rate."
           : "No qualifying state exceeded the benchmark.";
       $("rank").innerHTML =
         rank
@@ -619,11 +614,11 @@
         : "Both groups need reviews.";
       $("audit").textContent =
         fmt(a.exceptions) +
-        " orders differed by more than R$0.01 between payments and items plus freight. Absolute differences total R$" +
+        " orders had a payment difference above R$0.01 after I included shipping. The differences add up to R$" +
         a.abs_gap.toFixed(2) +
-        ". Missing payment records: " +
+        " in absolute terms. Missing payment records: " +
         a.missing_payments +
-        ". These are review flags, not proof of fraud.";
+        ". I’d check these orders before drawing conclusions.";
       scenario();
     }
     function scenario() {

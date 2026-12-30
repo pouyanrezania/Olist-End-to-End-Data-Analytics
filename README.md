@@ -1,73 +1,53 @@
-# Olist | Where should delivery improve first?
+# What I found in Olist’s delivery data
 
-**Pouyan Rezania · Data analytics portfolio · Python, SQL, Excel and interactive reporting**
+I'm Pouyan, a master's student in Artificial Intelligence at Kennesaw State University. I wanted to practice SQL and Python on a question I could explain without a machine learning model. When an order arrives late, how often does the customer give it a low rating?
 
-A marketplace operations team has capacity to investigate one destination state. Which one would it choose, and would recent performance change the decision?
+I used public data from Olist, an online marketplace in Brazil. I looked at 96,203 delivered orders placed between January 2017 and August 2018.
 
-**Start with São Paulo (SP) for the most recent three months in the sample.** A full-history ranking would instead send the team to Rio de Janeiro (RJ). In June–August 2018, SP accounted for 405 of 672 late deliveries. Its 4.70% late rate was above the network's 3.61%, while RJ had fallen to 3.20%. These are historical results.
+## Late orders had more low ratings
 
-[Download the offline dashboard](output/Olist_Dashboard.html) and open it in a browser. Select **Last 3 months** to see the priority change. Click a state bar to filter, adjust the scenario slider, or export the selected data. GitHub's code preview does not run the dashboard.
+I counted one or two stars as a low rating. I left out orders with no review for this comparison.
 
-![Sales, service and customer feedback dashboard](output/preview.png)
+| Delivery | Low ratings | Orders with a review | Share with a low rating |
+|---|---:|---:|---:|
+| On time | 8,247 | 89,182 | 9.2% |
+| Late | 3,981 | 6,378 | 62.4% |
 
-## What the team should do
+It's a big difference, but I can't tell from the rating alone why someone was unhappy. For example, a customer might have received a damaged item.
 
-| Purchase window | Priority | Delivered | Late | Late rate | Network | Above benchmark |
-|---|---|---:|---:|---:|---:|---:|
-| Jan 2017 – Aug 2018 | RJ | 12,310 | 1,495 | 12.14% | 6.79% | 659 |
-| Jun – Aug 2018 | SP | 8,611 | 405 | 4.70% | 3.61% | 94 |
+## Where would I look first?
 
-Rank destinations by late orders above the number expected at the network rate. The 500-order minimum screens out small samples. The benchmark includes all states and uses unrounded rates. A large state may lead even when another state has a higher rate.
+My answer changed when I looked at a shorter period. Over the full 20 months, Rio de Janeiro (RJ) stood out. In the last three months, São Paulo (SP) stood out instead.
 
-**Next investigation.** Compare seller handoff times with transit times on high-volume SP routes. Request carrier and route identifiers before assigning responsibility. Pilot an earlier dispatch cutoff on comparable routes, randomize participating routes if feasible, and track late rate, freight per order and promised delivery time. A relative 20% reduction in SP delays in the last three months would mean 81 fewer late orders at constant volume. This is a scenario, not an achieved saving.
+Here's how I compared states. In June through August 2018, 3.61% of orders arrived late across Brazil. At that rate, I'd expect about 311 late orders out of the 8,611 delivered in São Paulo. I counted 405. That's about **94 more late orders** than the comparison suggests.
 
-## Results and quality checks
+I'd look at the time between purchase and shipment next. That would help me see whether delays started before or after the carrier picked up an order.
 
-- **Sales.** 96,203 delivered orders contained 109,872 items worth R$13,179,777.95 excluding freight. Late orders contained R$985,618.47 of merchandise. This exposure does not measure lost revenue or profit.
-- **Customer experience.** 3,981 of 6,378 reviewed late orders received one or two stars (62.4%), versus 8,247 of 89,182 on-time orders (9.2%). The observed gap was 53.2 percentage points. After comparing within state and purchase month, the weighted gap was 52.2 points. Only cells with at least five reviews per group qualified, covering 6,011 reviewed late orders. Weight each cell by its count of reviewed late orders. Product mix, review timing and selection can still affect the association.
-- **Payment review.** 294 orders had an absolute difference above R$0.01 between total paid and goods plus freight. Absolute differences summed to R$3,023.49. Check vouchers, adjustments and rounding against source documents before classifying any case. The data do not establish fraud.
-- **Data integrity.** Joining items directly to payments would multiply records. SQL aggregates each separately, retains one review and checks one row per order. Python independently verifies that item and payment totals survived the joins. No missing payment records appeared in the reporting cohort.
+[Open the dashboard file](output/Olist_Dashboard.html) and choose **Download raw file**. Open it in a browser and click **Last 3 months** to see the ranking change. You can also [download the Excel comparison](output/Olist_Priorities.xlsx).
 
-## Run offline
+![My dashboard showing monthly sales, late deliveries and customer ratings](output/preview.png)
 
-Use Python 3.10+ with SQLite 3.25+ and a modern browser. No API keys or third-party Python packages are needed. Run from the repository root.
+## How I checked my work
+
+One order can have several items and several payments. Joining those tables directly could count the same sale twice. I added up items and payments separately in SQL before joining them. Then I checked that the totals still matched the original files.
+
+I also compared what customers paid with item prices plus shipping. I found 294 orders where the amounts differed by more than R$0.01. I'd need more information about those payments to explain the differences.
+
+## Run it locally
+
+You need Python 3.10 or later and SQLite 3.25 or later. The data is included, and the Python scripts use only the standard library. From the project folder, run:
 
 ~~~bash
 python3 run.py
 python3 -m unittest discover -s tests -v
 ~~~
 
-On macOS run `open output/Olist_Dashboard.html`. To explore the warehouse, run `SAVE_DB=1 python3 run.py` and open output/olist.sqlite in a SQLite client. Try:
+The first command rebuilds the dashboard, CSV files and data checks. The second runs six tests. The Excel file and screenshot are saved examples. To keep a copy of the database on macOS or Linux, run `SAVE_DB=1 python3 run.py`.
 
-~~~sql
-SELECT state, orders, delayed, late_pct, excess_orders
-FROM priority ORDER BY excess_orders DESC LIMIT 5;
-~~~
+- [SQL queries](sql/analysis.sql) and [Python script](run.py)
+- [Notes on the data and calculations](notes.md)
+- [Optional Power BI exercise](powerbi/README.md)
 
-## What is included
+## Data source
 
-| Path | Use |
-|---|---|
-| data/sample.zip | All source orders, reduced to required fields. IDs are remapped. No free-text reviews or contact details. |
-| prepare.py | Optional extraction from an original Kaggle download. Run python3 prepare.py /path/to/archive.zip from this directory. |
-| sql/analysis.sql | Order-level fact table, eligibility rules, monthly aggregates, matched comparisons and priority ranking. |
-| run.py, dashboard.html | Rebuild CSVs, QA checks and the standalone HTML dashboard. |
-| output/Olist_Priorities.xlsx | Excel snapshot with editable state totals and formula-based comparisons for both windows. |
-| output/monthly.csv | One row per observed state and purchase month. Sums are additive. Compute rates from summed counts. |
-| output/priority.csv | Full-window state benchmark for destinations with at least 500 deliveries. |
-| output/reconciliation.csv | Review queue. Goods, shipping, paid and signed delta are in integer centavos. IDs refer to the local extract. |
-| output/checks.json | Pre- and post-join control totals and matched analysis. |
-| powerbi/ | Optional DAX measures and Power BI build instructions. |
-| tests/ | Six regression tests against the included historical snapshot. |
-
-The workbook and preview image are static companions. Python rebuilds the analytics outputs and HTML. Recheck the narrative and snapshots if the underlying source changes.
-
-## Definitions and scope
-
-The extract starts with 99,441 orders. Exclude orders outside January 2017 through August 2018, orders without delivered status, and any missing required merchandise, dates or state. This leaves 96,203 orders. Cancellations and incomplete deliveries are outside the question. Delivery is late only after the promised calendar day. A review is the last answered record per order, with remapped review ID and source row as tie breakers. The purchase month may precede both delivery and review.
-
-In monthly.csv, period is the first day of the purchase month. State is destination. Orders count distinct orders, units count item rows. GMV, freight, late_gmv and abs_gap are BRL. The late and ontime review counts exclude missing reviews. Low counts include scores 1–2. Missing payments are reported separately from exceptions. All comparisons use historical marketplace data and may be affected by the final observation cutoff.
-
-## Attribution
-
-Adapted from [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), © Olist, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This noncommercial educational project and adapted material are shared under the same license. Changes include column selection, remapped identifiers, converted currency units, joins, filters, derived metrics and visualization. No affiliation or endorsement by Olist. Source archive SHA-256: 967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784.
+I used the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). I kept only the fields I needed, replaced IDs, converted amounts to cents and created summaries. The original data and this adaptation are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is a personal study using historical data. I have no affiliation with Olist.
