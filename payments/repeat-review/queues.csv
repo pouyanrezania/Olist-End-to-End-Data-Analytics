@@ -1,0 +1,10 @@
+limit,rank_by,discrepancies,absolute_gap_brl
+50,paid,0,0.0
+50,score,0,0.0
+50,gap,50,1330.33
+100,paid,0,0.0
+100,score,0,0.0
+100,gap,100,1615.66
+250,paid,3,182.86
+250,score,0,0.0
+250,gap,150,1657.65
