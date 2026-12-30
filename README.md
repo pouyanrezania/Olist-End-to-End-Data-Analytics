@@ -1,5 +1,7 @@
 # E-commerce Sales & Delivery Analysis
 
+**[Interview walkthrough + line-by-line explanation of the main Python script](INTERVIEW_CODE_WALKTHROUGH.md)**
+
 **Python · SQL · Excel**  |  [How I built this project](walkthrough.md)  |  [Dashboard](output/Olist_Dashboard.html)
 
 I'm Pouyan, a master's student in Artificial Intelligence at Kennesaw State University. For this project, I used public sales data from Olist, an online marketplace in Brazil. I wanted to see how delivery delays related to customer ratings.
