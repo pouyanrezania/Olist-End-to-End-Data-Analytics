@@ -66,6 +66,6 @@ Late deliveries were associated with a much larger share of low ratings in this 
 
 The payment check also flagged 294 orders with differences greater than R$0.01. I would treat these as reconciliation exceptions for investigation, not label them fraud or accounting errors without additional evidence.
 
-## How I would explain this project in an interview
+## Project Approach
 
 I started by making sure the totals were trustworthy. Orders can have multiple item and payment rows, so I aggregated those tables separately before joining them. I checked individual orders and rebuilt the totals in Python and SQL. After that, I explored delivery performance, ratings and state-level priorities in a dashboard. My main takeaway was that reliable reporting depends as much on avoiding double counting and defining metrics clearly as it does on building charts.
