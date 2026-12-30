@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Delivery performance • Olist | Pouyan Rezania</title>
+  /><title>E-commerce Sales & Delivery Analysis • Olist | Pouyan Rezania</title>
   <style>
     * {
       box-sizing: border-box;
@@ -286,12 +286,12 @@
   </style>
   <header>
     <div>
-      <b>Olist &nbsp; / &nbsp; My data project</b
+      <b>Olist &nbsp; / &nbsp; Sales & delivery analysis</b
       ><span>Pouyan Rezania</span>
     </div>
   </header>
   <main>
-    <h1>Where did orders arrive late?</h1>
+    <h1>Sales, delivery delays and customer ratings</h1>
     <p>
       I compared delivery dates and customer ratings in Brazil from January 2017 to August 2018.
     </p>
@@ -389,12 +389,6 @@
       money = (x) => "R$" + fmt(x),
       unique = (k) => [...new Set(rows.map((r) => r[k]))].sort(),
       months = unique("period"),
-      sum = (a) =>
-        Object.fromEntries(
-          Object.keys(rows[0])
-            .slice(2)
-            .map((k) => [k, a.reduce((s, r) => s + r[k], 0)]),
-        ),
       date = (m) =>
         new Date(m + "T12:00:00").toLocaleString("en-US", {
           month: "short",
@@ -405,6 +399,30 @@
     months.forEach((m) =>
       ["start", "end"].forEach((id) => opt(id, m, date(m))),
     );
+    // The first two columns are the month and state. The rest are numbers.
+    function sum(records) {
+      const totals = {};
+      for (const key of Object.keys(rows[0]).slice(2)) {
+        totals[key] = 0;
+        for (const record of records) totals[key] += record[key];
+      }
+      return totals;
+    }
+
+    // Compare each state with the overall rate for the selected months.
+    function rankStates(records, rate) {
+      const ranking = [];
+      for (const state of unique("state")) {
+        const local = sum(records.filter(row => row.state === state));
+        const extra = local.late_orders - local.orders * rate;
+        if (local.orders >= 500 && extra >= 0.5) {
+          ranking.push({state, extra});
+        }
+      }
+      ranking.sort((a,b) => b.extra - a.extra);
+      return ranking.slice(0,5);
+    }
+
     let chosen = [];
     function reset() {
       $("start").value = months[0];
@@ -423,14 +441,7 @@
         total = sum(all),
         base = total.late_orders / total.orders,
         rate = a.late_orders / a.orders,
-        rank = unique("state")
-          .map((s) => {
-            let x = sum(all.filter((r) => r.state === s));
-            return { s, n: x.orders, v: x.late_orders - x.orders * base };
-          })
-          .filter((r) => r.n >= 500 && r.v >= 0.5)
-          .sort((a, b) => b.v - a.v)
-          .slice(0, 5);
+        rank = rankStates(all, base);
       $("metrics").innerHTML = [
         ["Delivered orders", fmt(a.orders), fmt(a.units) + " items"],
         [
@@ -465,9 +476,9 @@
           : "No orders in this selection."
         : rank.length
           ? "I’d look at " +
-            rank[0].s +
+            rank[0].state +
             " first. It recorded about " +
-            fmt(rank[0].v) +
+            fmt(rank[0].extra) +
             " more late deliveries than I’d expect using the overall rate."
           : "No qualifying state exceeded the benchmark.";
       $("rank").innerHTML =
@@ -475,13 +486,13 @@
           .map(
             (r) =>
               '<button class="bar" data-state="' +
-              r.s +
+              r.state +
               '"><strong>' +
-              r.s +
+              r.state +
               '</strong><span class="track"><span class="fill" style="width:' +
-              (100 * r.v) / rank[0].v +
+              (100 * r.extra) / rank[0].extra +
               '%"></span></span><b>' +
-              fmt(r.v) +
+              fmt(r.extra) +
               "</b></button>",
           )
           .join("") || "No qualifying state.";
@@ -621,6 +632,7 @@
         ". I’d check these orders before drawing conclusions.";
       scenario();
     }
+    // Keep order volume fixed and change only the number of delays.
     function scenario() {
       let a = sum(chosen),
         v = +$("slider").value,

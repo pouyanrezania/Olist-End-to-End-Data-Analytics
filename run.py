@@ -1,56 +1,125 @@
-"""Rebuild locally with Python 3.10+ and SQLite 3.25+. No network or external packages."""
-import csv,io,json,sqlite3,zipfile,os
+"""Run the Olist analysis with Python and SQLite."""
+
+import csv
+import io
+import json
+import os
+import sqlite3
+import zipfile
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent
+
+ROOT = Path(__file__).resolve().parent
+OUTPUT = ROOT / "output"
+TABLES = ["orders", "customers", "order_items", "order_payments", "order_reviews"]
+
+
 def load(db):
-    with zipfile.ZipFile(ROOT/'data/sample.zip') as z:
-        for name in ['orders','customers','order_items','order_payments','order_reviews']:
-            with z.open(name+'.csv') as f:
-                rows=csv.reader(io.TextIOWrapper(f))
-                cols=next(rows)
-                assert all(c.isidentifier() for c in cols)
-                schema=','.join(c+(' TEXT' if c.endswith(('status','date','timestamp','state')) else ' INTEGER') for c in cols)
-                db.execute(f'CREATE TABLE {name} ({schema})')
-                db.executemany(f"INSERT INTO {name} VALUES ({','.join('?' for _ in cols)})",rows)
-    db.executescript((ROOT/'sql/analysis.sql').read_text())
+    # Read the five small CSV files directly from the zip.
+    with zipfile.ZipFile(ROOT / "data/sample.zip") as archive:
+        for table in TABLES:
+            with archive.open(table + ".csv") as file:
+                rows = csv.reader(io.TextIOWrapper(file, encoding="utf-8"))
+                columns = next(rows)
+                fields = []
+                for name in columns:
+                    if not name.isidentifier():
+                        raise ValueError(f"Unexpected column: {name}")
+                    is_text = name.endswith(("status", "date", "timestamp", "state"))
+                    fields.append(name + (" TEXT" if is_text else " INTEGER"))
+
+                schema = ", ".join(fields)
+                db.execute(f"CREATE TABLE {table} ({schema})")
+                slots = ", ".join(["?"] * len(columns))
+                db.executemany(f"INSERT INTO {table} VALUES ({slots})", rows)
+
+    sql = (ROOT / "sql/analysis.sql").read_text(encoding="utf-8")
+    db.executescript(sql)
+
+
 def audit(db):
-    def val(q):return db.execute(q).fetchone()[0]
-    checks={
-      'orders':val('select count(*) from orders'),
-      'unique_orders':val('select count(distinct order_id) from orders'),
-      'joined_orders':val('select count(*) from fact'),
-      'source_goods_cents':val('select sum(price) from order_items'),
-      'joined_goods_cents':val('select sum(goods) from fact'),
-      'source_paid_cents':val('select sum(payment_value) from order_payments'),
-      'joined_paid_cents':val('select sum(paid) from fact'),
-      'eligible':val('select count(*) from eligible'),
-      'exported_orders':val('select sum(orders) from monthly'),
-      'invalid_groups':val('select count(*) from monthly where late_reviews>late_orders or ontime_reviews>orders-late_orders or late_low>late_reviews or ontime_low>ontime_reviews'),
-      'matched_reviews':val('select sum(late_reviews) from matched'),
-      'adjusted_gap_pp':val('select round(100*sum(gap*late_reviews)/sum(late_reviews),2) from matched')}
-    assert checks['orders']==checks['unique_orders']==checks['joined_orders']
-    for field in ['goods','paid']:assert checks['source_'+field+'_cents']==checks['joined_'+field+'_cents']
-    assert checks['eligible']==checks['exported_orders'] and not checks['invalid_groups']
+    # Each query returns one number.
+    def value(query):
+        return db.execute(query).fetchone()[0]
+
+    checks = {
+        "orders": value("SELECT COUNT(*) FROM orders"),
+        "unique_orders": value("SELECT COUNT(DISTINCT order_id) FROM orders"),
+        "joined_orders": value("SELECT COUNT(*) FROM fact"),
+        "source_goods_cents": value("SELECT SUM(price) FROM order_items"),
+        "joined_goods_cents": value("SELECT SUM(goods) FROM fact"),
+        "source_paid_cents": value("SELECT SUM(payment_value) FROM order_payments"),
+        "joined_paid_cents": value("SELECT SUM(paid) FROM fact"),
+        "eligible": value("SELECT COUNT(*) FROM eligible"),
+        "exported_orders": value("SELECT SUM(orders) FROM monthly"),
+        "invalid_groups": value("""
+            SELECT COUNT(*) FROM monthly
+            WHERE late_reviews > late_orders OR ontime_reviews > orders - late_orders
+               OR late_low > late_reviews OR ontime_low > ontime_reviews
+        """),
+        "matched_reviews": value("SELECT SUM(late_reviews) FROM matched"),
+        "adjusted_gap_pp": value("""
+            SELECT ROUND(100 * SUM(gap * late_reviews) / SUM(late_reviews), 2)
+            FROM matched
+        """),
+    }
+
+    # Stop before publishing totals if the joins changed the numbers.
+    pairs = [
+        ("orders", "unique_orders"),
+        ("orders", "joined_orders"),
+        ("source_goods_cents", "joined_goods_cents"),
+        ("source_paid_cents", "joined_paid_cents"),
+        ("eligible", "exported_orders"),
+    ]
+    for before, after in pairs:
+        if checks[before] != checks[after]:
+            raise ValueError(f"Check failed: {before} and {after} differ")
+    if checks["invalid_groups"]:
+        raise ValueError("Review counts exceed order counts")
     return checks
+
+
+def export_csv(db, filename, query):
+    result = db.execute(query)
+    columns = [column[0] for column in result.description]
+    rows = [dict(row) for row in result]
+    with (OUTPUT / filename).open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+    return rows
+
+
 def build():
-    out=ROOT/'output'
-    out.mkdir(exist_ok=True)
-    with sqlite3.connect(':memory:') as db:
-        db.row_factory=sqlite3.Row
+    OUTPUT.mkdir(exist_ok=True)
+    with sqlite3.connect(":memory:") as db:
+        db.row_factory = sqlite3.Row
         load(db)
-        checks=audit(db)
-        print(checks)
-        (out/'checks.json').write_text(json.dumps(checks,indent=2))
-        for name,q in {'priority':'select * from priority','reconciliation':"""select order_id,month,state,goods,shipping,paid,delta from eligible where abs(delta)>1 or delta is null order by abs(delta) desc""",'monthly':'select * from monthly order by period,state'}.items():
-            cur=db.execute(q)
-            rows=[dict(r) for r in cur]
-            with (out/(name+'.csv')).open('w',newline='') as f:
-                w=csv.DictWriter(f,fieldnames=[c[0] for c in cur.description])
-                w.writeheader()
-                w.writerows(rows)
-        print({k:round(sum(r[k] for r in rows),2) for k in list(rows[0])[2:]})
-        if (ROOT/'dashboard.html').exists():
-            (out/'Olist_Dashboard.html').write_text((ROOT/'dashboard.html').read_text().replace('__ROWS__',json.dumps(rows,separators=(',',':'))))
-        if os.getenv('SAVE_DB'):
-            with sqlite3.connect(out/'olist.sqlite') as dest:db.backup(dest)
-if __name__=='__main__':build()
+        checks = audit(db)
+        (OUTPUT / "checks.json").write_text(json.dumps(checks, indent=2))
+
+        export_csv(db, "priority.csv", "SELECT * FROM priority")
+        export_csv(db, "reconciliation.csv", """
+            SELECT order_id, month, state, goods, shipping, paid, delta
+            FROM eligible
+            WHERE ABS(delta) > 1 OR delta IS NULL
+            ORDER BY ABS(delta) DESC
+        """)
+        monthly = export_csv(db, "monthly.csv", "SELECT * FROM monthly ORDER BY period, state")
+
+        # Embed monthly totals so the dashboard works offline.
+        template = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+        data = json.dumps(monthly, separators=(",", ":"))
+        html = template.replace("__ROWS__", data)
+        (OUTPUT / "Olist_Dashboard.html").write_text(html, encoding="utf-8")
+
+        if os.getenv("SAVE_DB"):
+            with sqlite3.connect(OUTPUT / "olist.sqlite") as saved:
+                db.backup(saved)
+
+    print(f"Included {checks['eligible']:,} of {checks['orders']:,} orders.")
+    print("Open output/Olist_Dashboard.html to see the results.")
+
+
+if __name__ == "__main__":
+    build()

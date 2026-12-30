@@ -17,6 +17,14 @@ class OlistTests(unittest.TestCase):
         self.assertEqual(checks['eligible'], 96203)
         self.assertEqual(checks['joined_goods_cents'], 1359164370)
 
+    def test_order_in_walkthrough(self):
+        # Two items and two payments still give one order.
+        for table in ["order_items", "order_payments"]:
+            count = self.one(f"SELECT COUNT(*) FROM {table} WHERE order_id = 482")
+            self.assertEqual(count, (2,))
+        totals = self.one("SELECT goods, shipping, paid, delta FROM fact WHERE order_id = 482")
+        self.assertEqual(totals, (11800, 2614, 14414, 0))
+
     def test_money(self):
         self.assertEqual(self.one('SELECT sum(goods), sum(abs(delta)>1), sum(paid IS NULL) FROM eligible'),
                          (1317977795, 294, 0))

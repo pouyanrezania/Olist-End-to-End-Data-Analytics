@@ -1,12 +1,16 @@
-# What I found in Olist’s delivery data
+# E-commerce Sales & Delivery Analysis
 
-I'm Pouyan, a master's student in Artificial Intelligence at Kennesaw State University. I wanted to practice SQL and Python on a question I could explain without a machine learning model. When an order arrives late, how often does the customer give it a low rating?
+**Python · SQL · Excel**  |  [How I built this project](walkthrough.md)  |  [Dashboard](output/Olist_Dashboard.html)
 
-I used public data from Olist, an online marketplace in Brazil. I looked at 96,203 delivered orders placed between January 2017 and August 2018.
+I'm Pouyan, a master's student in Artificial Intelligence at Kennesaw State University. For this project, I used public sales data from Olist, an online marketplace in Brazil. I wanted to see how delivery delays related to customer ratings.
+
+My first check was simple. Could I add up sales without counting an order twice? [Order 482](walkthrough.md#3-i-checked-one-order-before-adding-up-all-sales) shows why that mattered.
+
+I started with 99,441 orders and included 96,203 delivered orders placed between January 2017 and August 2018. The items sold for R$13.18 million in total, excluding shipping.
 
 ## Late orders had more low ratings
 
-I counted one or two stars as a low rating. I left out orders with no review for this comparison.
+For this comparison, I used only orders with reviews. One or two stars counted as a low rating.
 
 | Delivery | Low ratings | Orders with a review | Share with a low rating |
 |---|---:|---:|---:|
@@ -27,11 +31,11 @@ I'd look at the time between purchase and shipment next. That would help me see 
 
 ![My dashboard showing monthly sales, late deliveries and customer ratings](output/preview.png)
 
-## How I checked my work
+## Sales and payment checks
 
 One order can have several items and several payments. Joining those tables directly could count the same sale twice. I added up items and payments separately in SQL before joining them. Then I checked that the totals still matched the original files.
 
-I also compared what customers paid with item prices plus shipping. I found 294 orders where the amounts differed by more than R$0.01. I'd need more information about those payments to explain the differences.
+Did the payments match the order totals? After including shipping, I found 294 orders where the amounts differed by more than R$0.01. I'd need more information about those payments to explain the differences.
 
 ## Run it locally
 
@@ -42,7 +46,7 @@ python3 run.py
 python3 -m unittest discover -s tests -v
 ~~~
 
-The first command rebuilds the dashboard, CSV files and data checks. The second runs six tests. The Excel file and screenshot are saved examples. To keep a copy of the database on macOS or Linux, run `SAVE_DB=1 python3 run.py`.
+The first command rebuilds the dashboard, CSV files and data checks. The second runs seven tests. The Excel file and screenshot are saved examples. To keep a copy of the database on macOS or Linux, run `SAVE_DB=1 python3 run.py`.
 
 - [SQL queries](sql/analysis.sql) and [Python script](run.py)
 - [Notes on the data and calculations](notes.md)
@@ -50,4 +54,4 @@ The first command rebuilds the dashboard, CSV files and data checks. The second 
 
 ## Data source
 
-I used the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). I kept only the fields I needed, replaced IDs, converted amounts to cents and created summaries. The original data and this adaptation are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is a personal study using historical data. I have no affiliation with Olist.
+The data comes from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). I kept only the fields I needed, replaced IDs, converted amounts to cents and created summaries. The original data and this adaptation are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is a personal study using historical data. I have no affiliation with Olist.
