@@ -1,0 +1,5 @@
+__pycache__/
+*.sqlite
+.DS_Store
+*.ndjson
+data/*.csv
