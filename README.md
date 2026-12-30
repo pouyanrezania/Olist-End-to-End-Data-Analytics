@@ -1,6 +1,6 @@
 # E-commerce Sales & Delivery Analysis
 
-**[Project and Code Explain Step by Step](project%20and%20code%20explain%20step%20by%20step.md)**
+**[Step by Step](step%20by%20step.md)**
 
 **Python · SQL · Excel**  |  [How I built this project](walkthrough.md)  |  [Dashboard](output/Olist_Dashboard.html)
 
