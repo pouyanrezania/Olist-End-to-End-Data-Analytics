@@ -1,6 +1,6 @@
 # E-commerce Sales & Delivery Analysis
 
-**[Interview walkthrough + line-by-line explanation of the main Python script](INTERVIEW_CODE_WALKTHROUGH.md)** · **[Supporting Python and SQL code explained](ADDITIONAL_CODE_WALKTHROUGH.md)**
+**[Project and Code Explain Step by Step](project%20and%20code%20explain%20step%20by%20step.md)**
 
 **Python · SQL · Excel**  |  [How I built this project](walkthrough.md)  |  [Dashboard](output/Olist_Dashboard.html)
 
