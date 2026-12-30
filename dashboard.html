@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Delivery performance • Olist | Pouyan Rezania</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f5f5;
+      color: #142f40;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main,
+    header > div {
+      max-width: 1230px;
+      margin: auto;
+      padding: 0 28px;
+    }
+    header {
+      background: #102d40;
+      color: white;
+    }
+    header > div,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header > div {
+      height: 62px;
+    }
+    strong {
+      font-weight: 650;
+    }
+    header b,
+    small,
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.45px;
+      text-transform: uppercase;
+    }
+    header b {
+      color: #81e4cd;
+    }
+    header span {
+      font-size: 13px;
+      color: #cbdce3;
+    }
+    h1 {
+      font-size: clamp(25px, 3vw, 38px);
+      letter-spacing: -1.4px;
+      margin: 24px 0 0;
+    }
+    p {
+      margin: 3px 0;
+      color: #516777;
+      font-size: 14px;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.4px;
+      margin: 0 0 3px;
+    }
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      margin: 19px 0 16px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b6070;
+    }
+    button,
+    select {
+      display: block;
+      font: inherit;
+      color: inherit;
+      border: 1px solid #cedadb;
+      background: white;
+      padding: 9px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    select {
+      height: 42px; appearance:none; line-height:1.3; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23142f40' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center;
+      min-width: 115px;
+      padding: 4px 9px;
+      margin-top: 4px;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #e3f6f2;
+    }
+    #download {
+      margin-left: auto;
+      background: #10675e;
+      color: white;
+      border: 0;
+    }
+    .metrics,
+    .grid {
+      display: grid;
+      gap: 15px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    article {
+      background: white;
+      border: 1px solid #dae3e4;
+      border-radius: 13px;
+      padding: 19px 21px;
+      min-width: 0;
+    }
+    .metrics article {
+      padding: 15px 19px;
+    }
+    .metrics strong {
+      display: block;
+      font-size: clamp(22px, 2.4vw, 32px);
+      letter-spacing: -1px;
+    }
+    small {
+      color: #50707d;
+    }
+    .grid {
+      grid-template-columns: 1.4fr 1fr;
+      margin-top: 15px;
+    }
+    .accent {
+      color: #b64429;
+    }
+    .bar {
+      border: none;
+      border-radius: 5px;
+      width: 100%;
+      padding: 6px 1px;
+      display: grid;
+      grid-template-columns: 30px auto 58px;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+      text-align: left;
+    }
+    .bar b {
+      text-align: right;
+    }
+    .track {
+      border-radius: 4px;
+      background: #edf2f2;
+      display: block;
+      height: 12px;
+    }
+    .fill {
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+      background: #14776e;
+    }
+    #rank {
+      margin: 14px 0 8px;
+    }
+    .note {
+      background: #def1eb;
+      color: #124942;
+      padding: 14px 18px;
+      border-radius: 9px;
+      margin: 15px 0 0;
+      border-left: 4px solid #188375;
+    }
+    #chart svg {
+      width: 100%;
+      display: block;
+    }
+    .legend {
+      font-size: 12px;
+      color: #526b78;
+      display: flex;
+      gap: 15px;
+      margin-top: 12px;
+    }
+    .legend span:first-child {
+      color: #107469;
+    }
+    .legend span:last-child {
+      color: #b64429;
+    }
+    .rates {
+      margin-top: 16px;
+    }
+    .rates .track {
+      height: 16px;
+      margin: 5px 0 14px;
+    }
+    details {
+      margin: 17px 0;
+      background: #fff;
+      padding: 14px 19px;
+      border: 1px solid #dae3e4;
+      border-radius: 10px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    footer {
+      color: #526b78;
+      font-size: 12px;
+      padding: 7px 0 30px;
+    }
+    a {
+      color: inherit;
+    }
+    input {
+      accent-color: #0d7167;
+      width: 100%;
+    }
+    #result {
+      font-size: 26px;
+      display: block;
+      color: #10675e;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 7px;
+      border-bottom: 1px solid #dce5e6;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    @media (max-width: 810px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+      main,
+      header > div {
+        padding: 0 12px;
+      }
+      .metrics article,
+      article {
+        padding: 12px;
+      }
+      #download {
+        margin: 0;
+      }
+      header span {
+        font-size: 11px;
+      }
+      .metrics p {
+        font-size: 12px;
+      }
+      small {
+        font-size: 10px;
+      }
+    }
+    @media print {
+      button#download,
+      #reset {
+        display: none;
+      }
+      article {
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <b>Olist &nbsp; / &nbsp; Operations analytics</b
+      ><span>Pouyan Rezania</span>
+    </div>
+  </header>
+  <main>
+    <h1>Where should delivery improve first?</h1>
+    <p>
+      Brazil · Delivered orders by purchase month · January 2017 – August 2018
+    </p>
+    <div class="tools">
+      <label
+        >Destination<select id="state">
+          <option value="">All states</option>
+        </select></label
+      ><label>From<select id="start"></select></label
+      ><label>Through<select id="end"></select></label
+      ><button id="recent">Last 3 months</button
+      ><button id="reset">Reset</button
+      ><button id="download">Export filtered CSV ↓</button>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="note" id="take" aria-live="polite"></div>
+    <div class="grid">
+      <article>
+        <h2>Sales and delivery trend</h2>
+        <p>
+          Merchandise value excludes freight. Each point is a purchase month.
+        </p>
+        <div class="legend">
+          <span>■ GMV · R$ thousands</span><span>● Late rate · right axis</span>
+        </div>
+        <div id="chart"></div>
+      </article>
+      <article>
+        <h2>Where delays exceed the benchmark</h2>
+        <p>
+          All states in this period · minimum 500 orders. Select a state to
+          explore.
+        </p>
+        <div id="rank"></div>
+        <p id="bench"></p>
+      </article>
+    </div>
+    <div class="grid">
+      <article>
+        <h2>How often did customers leave 1–2 stars?</h2>
+        <div id="reviews"></div>
+        <p id="gap"></p>
+        <p>
+          Only reviewed orders count. This comparison does not establish
+          causation.
+        </p>
+      </article>
+      <article>
+        <h2>What if fewer orders arrived late?</h2>
+        <label for="slider"
+          >Relative reduction in late deliveries <span id="level"></span></label
+        ><input
+          type="range"
+          id="slider"
+          min="0"
+          max="50"
+          step="5"
+          value="20"
+        /><strong id="result"></strong>
+        <p id="scenario"></p>
+        <p>Illustrative scenario at fixed volume, not a forecast.</p>
+      </article>
+    </div>
+    <details open>
+      <summary>Payment reconciliation</summary>
+      <p id="audit"></p>
+    </details>
+    <details>
+      <summary>Monthly figures</summary>
+      <div style="overflow: auto"><table id="table"></table></div>
+    </details>
+    <details>
+      <summary>Metric definitions and limits</summary>
+      <p>
+        Late means delivered after the estimated calendar date. GMV is the sum
+        of item prices on eligible delivered orders. It is neither profit nor
+        net revenue. Late GMV is not lost sales. Only the last answered review
+        per order is retained. The ranking uses positive excess late counts
+        versus the all-state rate for these months, including the selected
+        state. It is a diagnostic, not an estimate of avoidable delays.
+        Historical results do not describe current operations.
+      </p>
+    </details>
+    <footer>
+      Analysis by Pouyan Rezania · Based on the
+      <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"
+        >Olist Brazilian E-Commerce Public Dataset</a
+      >
+      · Adapted under
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+        >CC BY-NC-SA 4.0</a
+      >
+    </footer>
+  </main>
+  <script>
+    const rows = __ROWS__,
+      $ = (k) => document.getElementById(k),
+      fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 0 }),
+      pct = (x) => (Number.isFinite(x) ? (x * 100).toFixed(1) + "%" : "—"),
+      money = (x) => "R$" + fmt(x),
+      unique = (k) => [...new Set(rows.map((r) => r[k]))].sort(),
+      months = unique("period"),
+      sum = (a) =>
+        Object.fromEntries(
+          Object.keys(rows[0])
+            .slice(2)
+            .map((k) => [k, a.reduce((s, r) => s + r[k], 0)]),
+        ),
+      date = (m) =>
+        new Date(m + "T12:00:00").toLocaleString("en-US", {
+          month: "short",
+          year: "2-digit",
+        }),
+      opt = (id, v, l) => $(id).add(new Option(l, v));
+    unique("state").forEach((s) => opt("state", s, s));
+    months.forEach((m) =>
+      ["start", "end"].forEach((id) => opt(id, m, date(m))),
+    );
+    let chosen = [];
+    function reset() {
+      $("start").value = months[0];
+      $("end").value = months.at(-1);
+      $("state").value = "";
+      $("slider").value = 20;
+      render();
+    }
+    function render() {
+      const st = $("state").value,
+        all = rows.filter(
+          (r) => r.period >= $("start").value && r.period <= $("end").value,
+        );
+      chosen = all.filter((r) => !st || r.state === st);
+      const a = sum(chosen),
+        total = sum(all),
+        base = total.late_orders / total.orders,
+        rate = a.late_orders / a.orders,
+        rank = unique("state")
+          .map((s) => {
+            let x = sum(all.filter((r) => r.state === s));
+            return { s, n: x.orders, v: x.late_orders - x.orders * base };
+          })
+          .filter((r) => r.n >= 500 && r.v >= 0.5)
+          .sort((a, b) => b.v - a.v)
+          .slice(0, 5);
+      $("metrics").innerHTML = [
+        ["Delivered orders", fmt(a.orders), fmt(a.units) + " items"],
+        [
+          "Merchandise value",
+          money(a.gmv),
+          a.orders ? money(a.gmv / a.orders) + " per order" : "No orders",
+        ],
+        ["Late delivery", pct(rate), fmt(a.late_orders) + " late orders"],
+        ["Late order value", money(a.late_gmv), "Merchandise only"],
+      ]
+        .map(
+          ([t, v, n], i) =>
+            "<article><small>" +
+            t +
+            '</small><strong class="' +
+            (i === 2 ? "accent" : "") +
+            '">' +
+            v +
+            "</strong><p>" +
+            n +
+            "</p></article>",
+        )
+        .join("");
+      $("take").textContent = st
+        ? a.orders
+          ? st +
+            " • Late delivery was " +
+            Math.abs(100 * (rate - base)).toFixed(1) +
+            " percentage points " +
+            (rate >= base ? "above" : "below") +
+            " the all-state rate."
+          : "No orders in this selection."
+        : rank.length
+          ? "Review " +
+            rank[0].s +
+            " first. It recorded about " +
+            fmt(rank[0].v) +
+            " more late orders than expected at the all-state rate. Check the busiest routes before changing delivery promises."
+          : "No qualifying state exceeded the benchmark.";
+      $("rank").innerHTML =
+        rank
+          .map(
+            (r) =>
+              '<button class="bar" data-state="' +
+              r.s +
+              '"><strong>' +
+              r.s +
+              '</strong><span class="track"><span class="fill" style="width:' +
+              (100 * r.v) / rank[0].v +
+              '%"></span></span><b>' +
+              fmt(r.v) +
+              "</b></button>",
+          )
+          .join("") || "No qualifying state.";
+      $("bench").textContent =
+        "Excess orders = actual late orders − orders × " +
+        (base * 100).toFixed(2) +
+        "% (all states).";
+      const series = months
+        .filter((m) => m >= $("start").value && m <= $("end").value)
+        .map((m) => ({ m, ...sum(chosen.filter((r) => r.period === m)) }));
+      let max = Math.max(1, ...series.map((r) => r.gmv)),
+        top = Math.ceil(max / 4000) * 4000,
+        maxp = Math.max(
+          0.2,
+          ...series.map(
+            (r) => Math.ceil((r.late_orders / r.orders || 0) * 5) / 5,
+          ),
+        ),
+        dx = 488 / series.length,
+        svg =
+          '<svg viewBox="0 0 600 222" role="img" aria-label="Monthly sales bars and late delivery rate line. See monthly figures below.">',
+        points = "";
+      for (let i = 0; i <= 4; i++) {
+        let y = 185 - i * 41;
+        svg +=
+          '<path d="M55 ' +
+          y +
+          'h488" stroke="#dce5e6"/><g fill="#506575" font-size="12"><text x="47" y="' +
+          (y + 4) +
+          '" text-anchor="end">' +
+          fmt((top * i) / 4000) +
+          '</text><text x="552" y="' +
+          (y + 4) +
+          '">' +
+          Math.round(i * 25 * maxp) +
+          "%</text></g>";
+      }
+      series.forEach((r, i) => {
+        let x = 55 + (i + 0.5) * dx,
+          h = (164 * r.gmv) / top,
+          w = Math.min(48, dx * 0.67),
+          y = 185 - (164 * r.late_orders) / r.orders / maxp,
+          t =
+            "<title>" +
+            date(r.m) +
+            " · " +
+            money(r.gmv) +
+            " · " +
+            pct(r.late_orders / r.orders) +
+            " late</title>";
+        svg +=
+          '<rect x="' +
+          (x - w / 2) +
+          '" y="' +
+          (185 - h) +
+          '" width="' +
+          w +
+          '" height="' +
+          h +
+          '" rx="2" fill="#3e998b">' +
+          t +
+          "</rect>";
+        if (i % Math.ceil(series.length / 6) === 0)
+          svg +=
+            '<text font-size="12" fill="#506575" text-anchor="middle" x="' +
+            x +
+            '" y="206">' +
+            date(r.m) +
+            "</text>";
+        if (r.orders) {
+          points += (i && series[i - 1].orders ? "L" : "M") + x + " " + y;
+          svg +=
+            '<circle fill="#b64429" cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" r="3.5">' +
+            t +
+            "</circle>";
+        }
+      });
+      $("chart").innerHTML =
+        svg +
+        '<path fill="none" stroke="#b64429" stroke-width="2.5" d="' +
+        points +
+        '"/></svg>';
+      $("table").innerHTML =
+        "<tr><th>Month</th><th>Orders</th><th>GMV</th><th>Late</th><th>Late rate</th></tr>" +
+        series
+          .map(
+            (r) =>
+              "<tr>" +
+              [
+                date(r.m),
+                fmt(r.orders),
+                money(r.gmv),
+                fmt(r.late_orders),
+                pct(r.late_orders / r.orders),
+              ]
+                .map((x) => "<td>" + x + "</td>")
+                .join("") +
+              "</tr>",
+          )
+          .join("");
+      $("reviews").innerHTML = [
+        ["Late", a.late_low, a.late_reviews, "#c45435"],
+        ["On time", a.ontime_low, a.ontime_reviews, "#14776e"],
+      ]
+        .map(
+          ([t, n, d, c]) =>
+            '<div class="rates row"><span>' +
+            t +
+            " · " +
+            fmt(n) +
+            " of " +
+            fmt(d) +
+            " reviews</span><b>" +
+            pct(n / d) +
+            '</b></div><div class="track"><div class="fill" style="width:' +
+            ((100 * n) / d || 0) +
+            "%;background:" +
+            c +
+            '"></div></div>',
+        )
+        .join("");
+      let g =
+        100 * (a.late_low / a.late_reviews - a.ontime_low / a.ontime_reviews);
+      $("gap").textContent = Number.isFinite(g)
+        ? "Late minus on-time rate: " + g.toFixed(1) + " percentage points."
+        : "Both groups need reviews.";
+      $("audit").textContent =
+        fmt(a.exceptions) +
+        " orders differed by more than R$0.01 between payments and items plus freight. Absolute differences total R$" +
+        a.abs_gap.toFixed(2) +
+        ". Missing payment records: " +
+        a.missing_payments +
+        ". These are review flags, not proof of fraud.";
+      scenario();
+    }
+    function scenario() {
+      let a = sum(chosen),
+        v = +$("slider").value,
+        n = Math.round((a.late_orders * v) / 100);
+      $("level").textContent = v + "%";
+      $("result").textContent = fmt(n) + " fewer late orders";
+      $("scenario").textContent =
+        "Revised late rate: " + pct((a.late_orders - n) / a.orders);
+    }
+    $("rank").onclick = (e) => {
+      let b = e.target.closest("button");
+      if (b) {
+        $("state").value = b.dataset.state;
+        render();
+      }
+    };
+    $("slider").oninput = scenario;
+    $("recent").onclick = () => {
+      reset();
+      $("start").value = months.at(-3);
+      render();
+    };
+    $("reset").onclick = reset;
+    for (let k of ["start", "end", "state"])
+      $(k).onchange = () => {
+        if ($("start").value > $("end").value)
+          $(k === "start" ? "end" : "start").value = $(k).value;
+        render();
+      };
+    $("download").onclick = () => {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            [Object.keys(rows[0]), ...chosen.map((r) => Object.values(r))].join(
+              "\r\n",
+            ),
+          ],
+          { type: "text/csv" },
+        ),
+      );
+      a.download = "delivery.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    reset();
+  </script>
+</html>

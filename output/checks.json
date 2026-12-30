@@ -1,0 +1,14 @@
+{
+  "orders": 99441,
+  "unique_orders": 99441,
+  "joined_orders": 99441,
+  "source_goods_cents": 1359164370,
+  "joined_goods_cents": 1359164370,
+  "source_paid_cents": 1600887212,
+  "joined_paid_cents": 1600887212,
+  "eligible": 96203,
+  "exported_orders": 96203,
+  "invalid_groups": 0,
+  "matched_reviews": 6011,
+  "adjusted_gap_pp": 52.2
+}

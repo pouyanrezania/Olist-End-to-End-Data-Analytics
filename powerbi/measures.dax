@@ -1,0 +1,26 @@
+// Create each measure individually. Import output/monthly.csv as Delivery.
+Delivered Orders = SUM(Delivery[orders])
+
+GMV BRL = SUM(Delivery[gmv])
+
+Late Orders = SUM(Delivery[late_orders])
+
+Late Rate = DIVIDE([Late Orders], [Delivered Orders])
+
+Network Late Rate = CALCULATE([Late Rate], REMOVEFILTERS(Delivery[state]))
+
+Excess Late Orders =
+IF(HASONEVALUE(Delivery[state]) && [Delivered Orders] >= 500,
+   MAX(0, [Late Orders] - [Delivered Orders] * [Network Late Rate]))
+
+Late Low Rate = DIVIDE(SUM(Delivery[late_low]), SUM(Delivery[late_reviews]))
+
+On Time Low Rate = DIVIDE(SUM(Delivery[ontime_low]), SUM(Delivery[ontime_reviews]))
+
+Rating Gap PP =
+IF(NOT ISBLANK([Late Low Rate]) && NOT ISBLANK([On Time Low Rate]),
+   100 * ([Late Low Rate] - [On Time Low Rate]))
+
+Payment Flags = SUM(Delivery[exceptions])
+
+Absolute Gap BRL = SUM(Delivery[abs_gap])
